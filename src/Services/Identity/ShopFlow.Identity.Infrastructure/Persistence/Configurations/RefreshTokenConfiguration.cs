@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using ShopFlow.Identity.Domain.Entities;
 
 namespace ShopFlow.Identity.Infrastructure.Persistence.Configurations;
 
@@ -20,7 +21,7 @@ public sealed class RefreshTokenConfiguration : IEntityTypeConfiguration<Refresh
         builder.Property(t => t.ReplacedByTokenHash).HasColumnName("replaced_by_token_hash").HasMaxLength(128);
         builder.Property(t => t.CreatedByIp).HasColumnName("created_by_ip").HasMaxLength(45);
 
-        builder.HasIndex(t => t.TokenHash).IsUnique();
+        builder.HasIndex(t => t.TokenHash).IsUnique().HasDatabaseName("ux_refresh_tokens_token_hash");
         builder.HasIndex(t => t.UserId);
 
         builder.HasOne(t => t.User)

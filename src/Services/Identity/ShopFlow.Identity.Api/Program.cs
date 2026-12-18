@@ -26,7 +26,7 @@ if (app.Environment.IsDevelopment())
     // Development only: apply pending migrations when the API starts.
     // In production, migrations should run as a separate deployment step.
     using var scope = app.Services.CreateScope();
-    var dbContext = scope.ServiceProvider.GetRequiredService<AppIdentityDbContext>();
+    var dbContext = scope.ServiceProvider.GetRequiredService<IdentityDbContext>();
     dbContext.Database.Migrate();
 }
 

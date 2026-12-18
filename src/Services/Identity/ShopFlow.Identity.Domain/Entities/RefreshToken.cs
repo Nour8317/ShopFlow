@@ -1,23 +1,28 @@
-namespace ShopFlow.Identity.Infrastructure.Persistence;
+namespace ShopFlow.Identity.Domain.Entities;
 
 /// <summary>
 /// A long-lived credential the client can exchange for a new access token.
-/// Only the SHA-256 hash of the raw token is stored. The raw value is returned to the client once.
+/// Only the hash of the raw token is stored; the raw value is given to the client once.
 /// </summary>
 public sealed class RefreshToken
 {
     private RefreshToken()
     {
-        // Needed by EF Core.
+        // EF Core materialization.
     }
 
-    public RefreshToken(Guid userId, string tokenHash, DateTimeOffset expiresAtUtc, string? createdByIp)
+    public RefreshToken(Guid userId, string tokenHash, DateTimeOffset expiresAtUtc, DateTimeOffset createdAtUtc, string? createdByIp)
     {
+        if (string.IsNullOrWhiteSpace(tokenHash))
+        {
+            throw new ArgumentException("Token hash is required.", nameof(tokenHash));
+        }
+
         Id = Guid.NewGuid();
         UserId = userId;
         TokenHash = tokenHash;
         ExpiresAtUtc = expiresAtUtc;
-        CreatedAtUtc = DateTimeOffset.UtcNow;
+        CreatedAtUtc = createdAtUtc;
         CreatedByIp = createdByIp;
     }
 
@@ -30,7 +35,7 @@ public sealed class RefreshToken
     public string? ReplacedByTokenHash { get; private set; }
     public string? CreatedByIp { get; private set; }
 
-    public AppUser User { get; private set; } = null!;
+    public User User { get; private set; } = null!;
 
     public bool IsActive(DateTimeOffset utcNow) =>
         RevokedAtUtc is null && ExpiresAtUtc > utcNow;

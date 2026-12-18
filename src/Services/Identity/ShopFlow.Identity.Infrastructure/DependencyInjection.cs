@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using ShopFlow.Identity.Domain.Entities;
 using ShopFlow.Identity.Infrastructure.Persistence;
 
 namespace ShopFlow.Identity.Infrastructure;
@@ -19,31 +20,12 @@ public static class DependencyInjection
                 "Connection string 'IdentityDatabase' is not configured. Set it with user secrets.");
         }
 
-        services.AddDbContext<AppIdentityDbContext>(options =>
+        services.AddDbContext<IdentityDbContext>(options =>
             options.UseNpgsql(connectionString));
 
-        services
-            .AddIdentityCore<AppUser>(options =>
-            {
-                options.User.RequireUniqueEmail = true;
-
-                // Email sending arrives at roadmap step 8 (Notification service).
-                // Turn this on then and update the login flow to handle unconfirmed accounts.
-                options.SignIn.RequireConfirmedEmail = false;
-
-                options.Password.RequiredLength = 8;
-                options.Password.RequireDigit = true;
-                options.Password.RequireLowercase = true;
-                options.Password.RequireUppercase = true;
-                options.Password.RequireNonAlphanumeric = false;
-
-                options.Lockout.MaxFailedAccessAttempts = 5;
-                options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
-                options.Lockout.AllowedForNewUsers = true;
-            })
-            .AddRoles<IdentityRole<Guid>>()
-            .AddEntityFrameworkStores<AppIdentityDbContext>()
-            .AddDefaultTokenProviders();
+        // We own users, roles, validation and token issuance. We only reuse ASP.NET Core's
+        // PasswordHasher<T> so password hashing stays battle-tested (PBKDF2 with a random salt).
+        services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
 
         return services;
     }
