@@ -1,22 +1,10 @@
 namespace ShopFlow.Identity.Domain.Entities;
 
-/// <summary>Join entity: assigns a role to a user.</summary>
-public sealed class UserRole
+public class UserRole
 {
-    private UserRole()
-    {
-        // EF Core materialization.
-    }
+    public Guid UserId { get; set; }
+    public Guid RoleId { get; set; }
 
-    public UserRole(Guid userId, Guid roleId)
-    {
-        UserId = userId;
-        RoleId = roleId;
-    }
-
-    public Guid UserId { get; private set; }
-    public Guid RoleId { get; private set; }
-
-    public User User { get; private set; } = null!;
-    public Role Role { get; private set; } = null!;
+    public User User { get; set; } = null!;
+    public Role Role { get; set; } = null!;
 }
