@@ -64,32 +64,46 @@ services:
       retries: 12
       start_period: 20s
 
-  minio:
-    image: minio/minio:latest
-    container_name: shopflow-minio
+  rustfs:
+    image: rustfs/rustfs:latest
+    container_name: shopflow-rustfs
     restart: unless-stopped
-    command: server /data --console-address ":9001"
     environment:
-      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
-      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+      RUSTFS_ACCESS_KEY: ${RUSTFS_ACCESS_KEY}
+      RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_KEY}
+      RUSTFS_ADDRESS: ":9000"
+      RUSTFS_CONSOLE_ADDRESS: ":9001"
+      RUSTFS_CONSOLE_ENABLE: "true"
+      RUSTFS_OBS_LOGGER_LEVEL: info
     ports:
-      - "127.0.0.1:${MINIO_API_PORT:-9000}:9000"
-      - "127.0.0.1:${MINIO_CONSOLE_PORT:-9001}:9001"
+      - "127.0.0.1:${RUSTFS_API_PORT:-9000}:9000"
+      - "127.0.0.1:${RUSTFS_CONSOLE_PORT:-9001}:9001"
     volumes:
-      - minio_data:/data
+      - rustfs_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:9000/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
 
-  # One-shot helper: creates the product-images bucket and then exits.
-  # Restarts on failure until MinIO is ready.
-  minio-init:
-    image: minio/mc:latest
-    container_name: shopflow-minio-init
+  # One-shot helper: creates the product-images bucket, then exits.
+  # Uses the standard AWS CLI against RustFS, because RustFS speaks the S3 API.
+  rustfs-init:
+    image: amazon/aws-cli:latest
+    container_name: shopflow-rustfs-init
     depends_on:
-      - minio
+      rustfs:
+        condition: service_healthy
     restart: on-failure
     environment:
-      MC_HOST_local: http://${MINIO_ROOT_USER}:${MINIO_ROOT_PASSWORD}@minio:9000
-    entrypoint: ["/usr/bin/mc"]
-    command: ["mb", "--ignore-existing", "local/product-images"]
+      AWS_ACCESS_KEY_ID: ${RUSTFS_ACCESS_KEY}
+      AWS_SECRET_ACCESS_KEY: ${RUSTFS_SECRET_KEY}
+      AWS_DEFAULT_REGION: us-east-1
+    entrypoint: ["/bin/sh", "-c"]
+    command: >
+      aws --endpoint-url http://rustfs:9000 s3api head-bucket --bucket product-images >/dev/null 2>&1 ||
+      aws --endpoint-url http://rustfs:9000 s3api create-bucket --bucket product-images
 
   mailpit:
     image: axllent/mailpit:latest
@@ -108,5 +122,5 @@ volumes:
   postgres_data:
   redis_data:
   rabbitmq_data:
-  minio_data:
+  rustfs_data:
   mailpit_data:
