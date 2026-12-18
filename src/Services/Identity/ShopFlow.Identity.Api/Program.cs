@@ -1,8 +1,6 @@
-using Microsoft.EntityFrameworkCore;
 using ShopFlow.BuildingBlocks.Auth;
 using ShopFlow.Identity.Application;
 using ShopFlow.Identity.Infrastructure;
-using ShopFlow.Identity.Infrastructure.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -22,12 +20,6 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
-
-    // Development only: apply pending migrations when the API starts.
-    // In production, migrations should run as a separate deployment step.
-    using var scope = app.Services.CreateScope();
-    var dbContext = scope.ServiceProvider.GetRequiredService<IdentityDbContext>();
-    dbContext.Database.Migrate();
 }
 
 app.UseAuthentication();
