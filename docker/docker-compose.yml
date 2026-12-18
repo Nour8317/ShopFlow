@@ -101,9 +101,10 @@ services:
       AWS_SECRET_ACCESS_KEY: ${RUSTFS_SECRET_KEY}
       AWS_DEFAULT_REGION: us-east-1
     entrypoint: ["/bin/sh", "-c"]
-    command: >
-      aws --endpoint-url http://rustfs:9000 s3api head-bucket --bucket product-images >/dev/null 2>&1 ||
-      aws --endpoint-url http://rustfs:9000 s3api create-bucket --bucket product-images
+    command:
+      - |
+        aws --endpoint-url http://rustfs:9000 s3api head-bucket --bucket product-images >/dev/null 2>&1 ||
+        aws --endpoint-url http://rustfs:9000 s3api create-bucket --bucket product-images
 
   mailpit:
     image: axllent/mailpit:latest
