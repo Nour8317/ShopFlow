@@ -1,28 +1,29 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using ShopFlow.Identity.Domain.Entities;
+using System;
+using System.Collections.Generic;
+using System.Text;
 
-namespace ShopFlow.Identity.Infrastructure.Persistence.Configurations;
-
-public sealed class UserRoleConfiguration : IEntityTypeConfiguration<UserRole>
+namespace ShopFlow.Identity.Infrastructure.Persistence.Configurations
 {
-    public void Configure(EntityTypeBuilder<UserRole> builder)
+    public class UserRoleConfiguration : IEntityTypeConfiguration<UserRole>
     {
-        builder.ToTable("user_roles");
+        public void Configure(EntityTypeBuilder<UserRole> builder)
+        {
+            builder.ToTable("user_roles");
 
-        builder.HasKey(ur => new { ur.UserId, ur.RoleId });
+            builder.HasKey(ur => new { ur.UserId, ur.RoleId });
 
-        builder.Property(ur => ur.UserId).HasColumnName("user_id");
-        builder.Property(ur => ur.RoleId).HasColumnName("role_id");
+            builder.HasOne(ur => ur.User)
+                .WithMany(u => u.UserRoles)
+                .HasForeignKey(ur => ur.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
 
-        builder.HasOne(ur => ur.User)
-            .WithMany(u => u.UserRoles)
-            .HasForeignKey(ur => ur.UserId)
-            .OnDelete(DeleteBehavior.Cascade);
-
-        builder.HasOne(ur => ur.Role)
-            .WithMany(r => r.UserRoles)
-            .HasForeignKey(ur => ur.RoleId)
-            .OnDelete(DeleteBehavior.Cascade);
+            builder.HasOne(ur => ur.Role)
+                .WithMany(r => r.UserRoles)
+                .HasForeignKey(ur => ur.RoleId)
+                .OnDelete(DeleteBehavior.Cascade);
+        }
     }
 }

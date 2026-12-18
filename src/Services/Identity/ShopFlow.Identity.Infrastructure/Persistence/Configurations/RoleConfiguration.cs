@@ -1,21 +1,33 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using ShopFlow.Identity.Domain.Entities;
+using System;
+using System.Collections.Generic;
+using System.Text;
 
-namespace ShopFlow.Identity.Infrastructure.Persistence.Configurations;
-
-public sealed class RoleConfiguration : IEntityTypeConfiguration<Role>
+namespace ShopFlow.Identity.Infrastructure.Persistence.Configurations
 {
-    public void Configure(EntityTypeBuilder<Role> builder)
+    public class RoleConfiguration : IEntityTypeConfiguration<Role>
     {
-        builder.ToTable("roles");
+        public void Configure(EntityTypeBuilder<Role> builder)
+        {
+            builder.ToTable("roles");
 
-        builder.HasKey(r => r.Id);
+            builder.HasKey(r => r.Id);
 
-        builder.Property(r => r.Id).HasColumnName("id");
-        builder.Property(r => r.Name).HasColumnName("name").HasMaxLength(256).IsRequired();
-        builder.Property(r => r.NormalizedName).HasColumnName("normalized_name").HasMaxLength(256).IsRequired();
+            builder.Property(r => r.Name)
+                .IsRequired()
+                .HasMaxLength(256);
 
-        builder.HasIndex(r => r.NormalizedName).IsUnique().HasDatabaseName("ux_roles_normalized_name");
+            builder.HasIndex(r => r.Name)
+                .IsUnique();
+
+            builder.Property(r => r.NormalizedName)
+                .IsRequired()
+                .HasMaxLength(256);
+
+            builder.HasIndex(r => r.NormalizedName)
+                .IsUnique();
+        }
     }
 }
