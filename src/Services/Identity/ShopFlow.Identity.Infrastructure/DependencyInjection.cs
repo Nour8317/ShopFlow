@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using ShopFlow.Identity.Domain.Entities;
@@ -17,11 +18,9 @@ public static class DependencyInjection
             throw new InvalidOperationException(
                 "Connection string 'IdentityDatabase' is not configured. Set it with user secrets.");
         }
-
-        // We own users, roles, validation and token issuance. We only reuse ASP.NET Core's
-        // PasswordHasher<T> so password hashing stays battle-tested (PBKDF2 with a random salt).
+        services.AddDbContext<IdentityDbContext>(options => options.UseNpgsql(connectionString));
         services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
-
         return services;
     }
+    
 }
