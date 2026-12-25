@@ -2,7 +2,10 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using ShopFlow.Identity.Application.Abstractions;
 using ShopFlow.Identity.Domain.Entities;
+using ShopFlow.Identity.Infrastructure.Persistence.Repositories;
+using ShopFlow.Identity.Infrastructure.Persistence.Security;
 
 namespace ShopFlow.Identity.Infrastructure;
 
@@ -19,7 +22,10 @@ public static class DependencyInjection
                 "Connection string 'IdentityDatabase' is not configured. Set it with user secrets.");
         }
         services.AddDbContext<IdentityDbContext>(options => options.UseNpgsql(connectionString));
-        services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
+        services.AddSingleton<IPasswordHasher, PasswordHasherAdapter>();
+        services.AddScoped<IUserRepository, UserRepository>();
+        
+
         return services;
     }
     

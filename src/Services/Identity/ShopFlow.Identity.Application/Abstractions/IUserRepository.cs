@@ -7,7 +7,7 @@ namespace ShopFlow.Identity.Application.Abstractions
 {
     public interface IUserRepository
     {
-        Task<bool> ExistsByNormalizedEmailAsync(
+        Task<bool> ExistByNormalizedEmailAsync(
             string normalizedEmail,
             CancellationToken cancellationToken = default);
 
